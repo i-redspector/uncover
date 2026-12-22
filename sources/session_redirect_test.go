@@ -95,6 +95,9 @@ func TestIsDomainOrSubdomain(t *testing.T) {
 	// strings.ToLower maps U+0130 to "i".
 	require.False(t, isDomainOrSubdomain("api.crİmİnalip.io", "api.criminalip.io"))
 	require.True(t, isDomainOrSubdomain("api.example.com。", "api.example.com"))
+	// a zoned IPv6 address is never a subdomain, whatever its zone says
+	require.False(t, isDomainOrSubdomain("2001:db8::1%.api.example.com", "api.example.com"))
+	require.False(t, isDomainOrSubdomain("::1%25.api.example.com", "api.example.com"))
 }
 
 func TestCheckRedirectStopsAfterTenRedirects(t *testing.T) {

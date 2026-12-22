@@ -163,7 +163,10 @@ func isDomainOrSubdomain(sub, parent string) bool {
 	if sub == parent {
 		return true
 	}
-	if net.ParseIP(parent) != nil || net.ParseIP(sub) != nil {
+	// net.ParseIP rejects an IPv6 address with a zone, and a zone such as
+	// "::1%.api.example.com" would otherwise match by suffix, so a host with
+	// ":" or "%" is never a subdomain, as in net/http
+	if strings.ContainsAny(sub, ":%") || net.ParseIP(parent) != nil || net.ParseIP(sub) != nil {
 		return false
 	}
 	return strings.HasSuffix(sub, "."+parent)
